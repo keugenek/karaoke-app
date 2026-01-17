@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karaoke App - Sing Along!</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Karaoke</h1>
+            <div class="status-indicator" id="status">
+                <span class="status-dot"></span>
+                <span class="status-text">Ready</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Song Info Panel -->
+            <section class="song-panel" id="song-panel">
+                <div class="song-info hidden" id="song-info">
+                    <div class="album-art" id="album-art"></div>
+                    <div class="song-details">
+                        <h2 class="song-title" id="song-title">Waiting for music...</h2>
+                        <p class="song-artist" id="song-artist"></p>
+                        <p class="song-album" id="song-album"></p>
+                    </div>
+                </div>
+                <div class="listening-animation" id="listening">
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <p>Listening for music...</p>
+                </div>
+            </section>
+
+            <!-- Lyrics Display -->
+            <section class="lyrics-section">
+                <div class="lyrics-container" id="lyrics-container">
+                    <div class="lyrics-previous" id="lyrics-prev"></div>
+                    <div class="lyrics-current" id="lyrics-current">
+                        <span class="lyrics-text">Press Start to begin your karaoke session</span>
+                    </div>
+                    <div class="lyrics-next" id="lyrics-next"></div>
+                    <div class="lyrics-upcoming" id="lyrics-upcoming"></div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="lyrics-progress">
+                    <div class="progress-bar" id="lyrics-progress-bar"></div>
+                </div>
+            </section>
+
+            <!-- Pitch Visualization -->
+            <section class="pitch-section">
+                <div class="pitch-display">
+                    <canvas id="pitch-canvas" width="800" height="150"></canvas>
+                    <div class="pitch-indicator" id="pitch-indicator">
+                        <div class="target-pitch" id="target-pitch"></div>
+                        <div class="current-pitch" id="current-pitch"></div>
+                    </div>
+                </div>
+                <div class="pitch-info">
+                    <div class="note-display">
+                        <span class="label">Your Note:</span>
+                        <span class="value" id="detected-note">--</span>
+                    </div>
+                    <div class="note-display">
+                        <span class="label">Target:</span>
+                        <span class="value" id="target-note">--</span>
+                    </div>
+                    <div class="feedback" id="pitch-feedback">Start singing!</div>
+                </div>
+            </section>
+
+            <!-- Score Panel -->
+            <section class="score-section">
+                <div class="score-main">
+                    <div class="score-circle" id="score-circle">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="score-bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="score-progress" id="score-progress" cx="50" cy="50" r="45"></circle>
+                        </svg>
+                        <div class="score-value" id="score-value">0</div>
+                    </div>
+                    <div class="score-label">Score</div>
+                </div>
+
+                <div class="score-details">
+                    <div class="stat-item">
+                        <span class="stat-icon">🎯</span>
+                        <span class="stat-label">Pitch</span>
+                        <div class="stat-bar">
+                            <div class="stat-fill" id="pitch-bar"></div>
+                        </div>
+                        <span class="stat-value" id="pitch-accuracy">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">⏱️</span>
+                        <span class="stat-label">Timing</span>
+                        <div class="stat-bar">
+                            <div class="stat-fill" id="timing-bar"></div>
+                        </div>
+                        <span class="stat-value" id="timing-accuracy">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">🔥</span>
+                        <span class="stat-label">Streak</span>
+                        <span class="stat-value streak" id="streak-value">0</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Controls -->
+        <footer class="controls">
+            <button class="btn btn-primary" id="start-btn">
+                <span class="btn-icon">▶</span>
+                Start Session
+            </button>
+            <button class="btn btn-secondary hidden" id="stop-btn">
+                <span class="btn-icon">■</span>
+                End Session
+            </button>
+            <div class="volume-control">
+                <span class="volume-icon">🎤</span>
+                <input type="range" id="volume-slider" min="0" max="100" value="80">
+                <span class="volume-value" id="volume-value">80%</span>
+            </div>
+        </footer>
+
+        <!-- Results Modal -->
+        <div class="modal hidden" id="results-modal">
+            <div class="modal-content">
+                <h2>Session Complete!</h2>
+                <div class="final-score">
+                    <div class="final-score-value" id="final-score">0</div>
+                    <div class="final-score-label">Final Score</div>
+                </div>
+                <div class="results-stats" id="results-stats">
+                    <!-- Filled by JS -->
+                </div>
+                <div class="results-grade" id="results-grade">
+                    <!-- Grade badge -->
+                </div>
+                <button class="btn btn-primary" id="close-results">Sing Again!</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/audio-processor.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

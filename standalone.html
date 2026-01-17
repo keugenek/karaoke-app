@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karaoke App - Sing Along!</title>
+    <style>
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #16213e;
+            --accent-primary: #e94560;
+            --accent-secondary: #0f3460;
+            --accent-gradient: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --success: #00ff88;
+            --warning: #ffcc00;
+            --error: #ff4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 2rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+        .status-dot.active {
+            background: var(--success);
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-dot.listening {
+            background: var(--warning);
+            animation: pulse 0.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        .main-content {
+            flex: 1;
+            display: grid;
+            grid-template-rows: auto 1fr auto auto;
+            gap: 1rem;
+        }
+
+        .song-panel {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .song-panel.hidden-content > *:not(.song-selector) { display: none; }
+
+        .song-selector {
+            width: 100%;
+        }
+
+        .song-selector select {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 2px solid var(--accent-secondary);
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+
+        .song-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .album-art {
+            width: 80px;
+            height: 80px;
+            background: var(--accent-gradient);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .song-details h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+        .song-details .artist { color: var(--accent-primary); font-size: 1.1rem; }
+
+        .lyrics-section {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lyrics-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 200px;
+        }
+
+        .lyrics-prev, .lyrics-upcoming {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            opacity: 0.5;
+            margin: 0.5rem 0;
+        }
+
+        .lyrics-current {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            text-shadow: 0 0 30px var(--accent-primary);
+            margin: 1rem 0;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+        }
+
+        .lyrics-current .sung { color: var(--accent-primary); }
+
+        .lyrics-next {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        .lyrics-progress {
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .pitch-section {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        #pitch-canvas {
+            width: 100%;
+            height: 120px;
+            background: var(--bg-tertiary);
+            border-radius: 0.5rem;
+        }
+
+        .pitch-info {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .note-display { text-align: center; }
+        .note-display .label { display: block; font-size: 0.8rem; color: var(--text-secondary); }
+        .note-display .value { font-size: 1.5rem; font-weight: bold; }
+
+        .feedback {
+            padding: 0.5rem 1.5rem;
+            background: var(--bg-tertiary);
+            border-radius: 2rem;
+            font-weight: 500;
+        }
+
+        .feedback.perfect { background: var(--success); color: #000; }
+        .feedback.good { background: #88cc00; color: #000; }
+        .feedback.okay { background: var(--warning); color: #000; }
+        .feedback.poor { background: var(--error); }
+
+        .score-section {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .score-main { text-align: center; }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            position: relative;
+        }
+
+        .score-circle svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .score-bg { fill: none; stroke: var(--bg-tertiary); stroke-width: 8; }
+        .score-progress {
+            fill: none;
+            stroke: var(--accent-primary);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .score-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .score-label { margin-top: 0.5rem; color: var(--text-secondary); }
+
+        .score-details { flex: 1; display: flex; flex-direction: column; gap: 1rem; }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .stat-icon { font-size: 1.2rem; }
+        .stat-label { width: 60px; color: var(--text-secondary); }
+
+        .stat-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stat-value { width: 50px; text-align: right; font-weight: 500; }
+        .stat-value.streak { color: var(--warning); font-size: 1.2rem; }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--accent-primary);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .hidden { display: none !important; }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 3rem;
+            border-radius: 2rem;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-content h2 { font-size: 2rem; margin-bottom: 2rem; }
+
+        .final-score-value {
+            font-size: 5rem;
+            font-weight: bold;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .final-score-label { color: var(--text-secondary); font-size: 1.2rem; }
+
+        .grade-badge {
+            display: inline-block;
+            font-size: 4rem;
+            font-weight: bold;
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            background: var(--accent-gradient);
+            margin: 2rem 0;
+        }
+
+        .mic-permission {
+            background: var(--bg-tertiary);
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .mic-permission p { margin-bottom: 1rem; color: var(--text-secondary); }
+
+        @media (max-width: 768px) {
+            .score-section { flex-direction: column; }
+            .lyrics-current { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1>Karaoke</h1>
+            <div class="status">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-text">Ready</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="song-panel" id="song-panel">
+                <div class="song-selector" id="song-selector">
+                    <select id="song-select">
+                        <option value="">-- Select a Song --</option>
+                        <option value="bohemian_rhapsody">Bohemian Rhapsody - Queen</option>
+                        <option value="hotel_california">Hotel California - Eagles</option>
+                        <option value="dont_stop_believin">Don't Stop Believin' - Journey</option>
+                        <option value="sweet_child">Sweet Child O' Mine - Guns N' Roses</option>
+                        <option value="wonderwall">Wonderwall - Oasis</option>
+                    </select>
+                </div>
+                <div class="song-info hidden" id="song-info">
+                    <div class="album-art">🎵</div>
+                    <div class="song-details">
+                        <h2 id="song-title">Song Title</h2>
+                        <p class="artist" id="song-artist">Artist</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lyrics-section">
+                <div class="lyrics-container">
+                    <div class="lyrics-prev" id="lyrics-prev"></div>
+                    <div class="lyrics-current" id="lyrics-current">Select a song and press Start</div>
+                    <div class="lyrics-next" id="lyrics-next"></div>
+                    <div class="lyrics-upcoming" id="lyrics-upcoming"></div>
+                </div>
+                <div class="lyrics-progress">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </section>
+
+            <section class="pitch-section">
+                <canvas id="pitch-canvas"></canvas>
+                <div class="pitch-info">
+                    <div class="note-display">
+                        <span class="label">Your Note:</span>
+                        <span class="value" id="detected-note">--</span>
+                    </div>
+                    <div class="note-display">
+                        <span class="label">Target:</span>
+                        <span class="value" id="target-note">--</span>
+                    </div>
+                    <div class="feedback" id="feedback">Start singing!</div>
+                </div>
+            </section>
+
+            <section class="score-section">
+                <div class="score-main">
+                    <div class="score-circle">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="score-bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="score-progress" id="score-progress" cx="50" cy="50" r="45"></circle>
+                        </svg>
+                        <div class="score-value" id="score-value">0</div>
+                    </div>
+                    <div class="score-label">Score</div>
+                </div>
+                <div class="score-details">
+                    <div class="stat-item">
+                        <span class="stat-icon">🎯</span>
+                        <span class="stat-label">Pitch</span>
+                        <div class="stat-bar"><div class="stat-fill" id="pitch-bar"></div></div>
+                        <span class="stat-value" id="pitch-accuracy">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">⏱️</span>
+                        <span class="stat-label">Timing</span>
+                        <div class="stat-bar"><div class="stat-fill" id="timing-bar"></div></div>
+                        <span class="stat-value" id="timing-accuracy">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-icon">🔥</span>
+                        <span class="stat-label">Streak</span>
+                        <span class="stat-value streak" id="streak-value">0</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="controls">
+            <button class="btn btn-primary" id="start-btn" disabled>Start Session</button>
+            <button class="btn btn-secondary hidden" id="stop-btn">End Session</button>
+        </footer>
+
+        <div class="modal hidden" id="results-modal">
+            <div class="modal-content">
+                <h2>Session Complete!</h2>
+                <div class="final-score">
+                    <div class="final-score-value" id="final-score">0</div>
+                    <div class="final-score-label">Final Score</div>
+                </div>
+                <div class="grade-badge" id="grade-badge">A</div>
+                <button class="btn btn-primary" id="close-results">Sing Again!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Song Database
+    const SONGS = {
+        bohemian_rhapsody: {
+            title: 'Bohemian Rhapsody',
+            artist: 'Queen',
+            lines: [
+                { text: 'Is this the real life?', duration: 2.5, pitch: 233 },
+                { text: 'Is this just fantasy?', duration: 2.5, pitch: 262 },
+                { text: 'Caught in a landslide', duration: 2.0, pitch: 294 },
+                { text: 'No escape from reality', duration: 3.0, pitch: 311 },
+                { text: 'Open your eyes', duration: 2.5, pitch: 349 },
+                { text: 'Look up to the skies and see', duration: 3.5, pitch: 392 },
+                { text: "I'm just a poor boy", duration: 2.5, pitch: 415 },
+                { text: 'I need no sympathy', duration: 3.0, pitch: 466 },
+                { text: "Because I'm easy come, easy go", duration: 3.5, pitch: 523 },
+                { text: 'Little high, little low', duration: 3.0, pitch: 587 },
+                { text: 'Any way the wind blows', duration: 4.0, pitch: 622 },
+                { text: "Doesn't really matter to me", duration: 4.0, pitch: 698 },
+                { text: 'To me...', duration: 5.0, pitch: 784 }
+            ]
+        },
+        hotel_california: {
+            title: 'Hotel California',
+            artist: 'Eagles',
+            lines: [
+                { text: 'On a dark desert highway', duration: 3.5, pitch: 247 },
+                { text: 'Cool wind in my hair', duration: 3.0, pitch: 277 },
+                { text: 'Warm smell of colitas', duration: 3.0, pitch: 294 },
+                { text: 'Rising up through the air', duration: 3.5, pitch: 330 },
+                { text: 'Up ahead in the distance', duration: 3.0, pitch: 370 },
+                { text: 'I saw a shimmering light', duration: 3.5, pitch: 415 },
+                { text: 'My head grew heavy', duration: 2.5, pitch: 440 },
+                { text: 'And my sight grew dim', duration: 3.0, pitch: 494 },
+                { text: 'I had to stop for the night', duration: 4.0, pitch: 554 }
+            ]
+        },
+        dont_stop_believin: {
+            title: "Don't Stop Believin'",
+            artist: 'Journey',
+            lines: [
+                { text: 'Just a small town girl', duration: 3.0, pitch: 330 },
+                { text: "Livin' in a lonely world", duration: 3.5, pitch: 370 },
+                { text: 'She took the midnight train', duration: 3.0, pitch: 415 },
+                { text: "Goin' anywhere", duration: 3.5, pitch: 440 },
+                { text: 'Just a city boy', duration: 3.0, pitch: 494 },
+                { text: 'Born and raised in South Detroit', duration: 4.0, pitch: 554 },
+                { text: 'He took the midnight train', duration: 3.0, pitch: 587 },
+                { text: "Goin' anywhere", duration: 4.0, pitch: 659 },
+                { text: "Don't stop believin'", duration: 3.5, pitch: 370 },
+                { text: "Hold on to that feelin'", duration: 4.0, pitch: 415 }
+            ]
+        },
+        sweet_child: {
+            title: "Sweet Child O' Mine",
+            artist: "Guns N' Roses",
+            lines: [
+                { text: "She's got a smile", duration: 2.5, pitch: 294 },
+                { text: 'That it seems to me', duration: 2.5, pitch: 330 },
+                { text: 'Reminds me of childhood memories', duration: 4.0, pitch: 370 },
+                { text: 'Where everything', duration: 2.0, pitch: 392 },
+                { text: "Was as fresh as the bright blue sky", duration: 4.0, pitch: 440 },
+                { text: "Now and then when I see her face", duration: 4.0, pitch: 494 },
+                { text: 'She takes me away', duration: 3.0, pitch: 523 },
+                { text: 'To that special place', duration: 3.0, pitch: 587 },
+                { text: "Sweet child o' mine", duration: 4.0, pitch: 659 }
+            ]
+        },
+        wonderwall: {
+            title: 'Wonderwall',
+            artist: 'Oasis',
+            lines: [
+                { text: 'Today is gonna be the day', duration: 3.0, pitch: 277 },
+                { text: "That they're gonna throw it back to you", duration: 3.5, pitch: 311 },
+                { text: 'By now you should have somehow', duration: 3.0, pitch: 330 },
+                { text: "Realized what you gotta do", duration: 3.5, pitch: 370 },
+                { text: "I don't believe that anybody", duration: 3.0, pitch: 392 },
+                { text: 'Feels the way I do', duration: 3.0, pitch: 440 },
+                { text: 'About you now', duration: 3.0, pitch: 494 },
+                { text: "And all the roads we have to walk are winding", duration: 5.0, pitch: 370 },
+                { text: "And all the lights that lead us there are blinding", duration: 5.0, pitch: 392 },
+                { text: "Because maybe, you're gonna be the one that saves me", duration: 5.0, pitch: 440 },
+                { text: "And after all, you're my wonderwall", duration: 4.0, pitch: 494 }
+            ]
+        }
+    };
+
+    // App State
+    let state = {
+        isRunning: false,
+        currentSong: null,
+        currentLineIndex: 0,
+        score: 0,
+        pitchAccuracy: 0,
+        timingAccuracy: 0,
+        streak: 0,
+        bestStreak: 0,
+        totalNotes: 0,
+        hitNotes: 0
+    };
+
+    // Audio State
+    let audioContext = null;
+    let analyser = null;
+    let microphone = null;
+    let pitchHistory = [];
+
+    // DOM Elements
+    const elements = {
+        statusDot: document.getElementById('status-dot'),
+        statusText: document.getElementById('status-text'),
+        songSelect: document.getElementById('song-select'),
+        songSelector: document.getElementById('song-selector'),
+        songInfo: document.getElementById('song-info'),
+        songTitle: document.getElementById('song-title'),
+        songArtist: document.getElementById('song-artist'),
+        lyricsPrev: document.getElementById('lyrics-prev'),
+        lyricsCurrent: document.getElementById('lyrics-current'),
+        lyricsNext: document.getElementById('lyrics-next'),
+        lyricsUpcoming: document.getElementById('lyrics-upcoming'),
+        progressBar: document.getElementById('progress-bar'),
+        pitchCanvas: document.getElementById('pitch-canvas'),
+        detectedNote: document.getElementById('detected-note'),
+        targetNote: document.getElementById('target-note'),
+        feedback: document.getElementById('feedback'),
+        scoreValue: document.getElementById('score-value'),
+        scoreProgress: document.getElementById('score-progress'),
+        pitchBar: document.getElementById('pitch-bar'),
+        timingBar: document.getElementById('timing-bar'),
+        pitchAccuracy: document.getElementById('pitch-accuracy'),
+        timingAccuracy: document.getElementById('timing-accuracy'),
+        streakValue: document.getElementById('streak-value'),
+        startBtn: document.getElementById('start-btn'),
+        stopBtn: document.getElementById('stop-btn'),
+        resultsModal: document.getElementById('results-modal'),
+        finalScore: document.getElementById('final-score'),
+        gradeBadge: document.getElementById('grade-badge'),
+        closeResults: document.getElementById('close-results')
+    };
+
+    // Pitch Canvas
+    const ctx = elements.pitchCanvas.getContext('2d');
+
+    // Initialize
+    function init() {
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        elements.songSelect.addEventListener('change', onSongSelect);
+        elements.startBtn.addEventListener('click', startSession);
+        elements.stopBtn.addEventListener('click', stopSession);
+        elements.closeResults.addEventListener('click', closeResults);
+
+        updateStatus('Ready', '');
+    }
+
+    function resizeCanvas() {
+        const rect = elements.pitchCanvas.parentElement.getBoundingClientRect();
+        elements.pitchCanvas.width = rect.width;
+        elements.pitchCanvas.height = 120;
+        renderPitchGraph();
+    }
+
+    function onSongSelect() {
+        const songId = elements.songSelect.value;
+        if (songId && SONGS[songId]) {
+            state.currentSong = SONGS[songId];
+            elements.startBtn.disabled = false;
+            elements.songTitle.textContent = state.currentSong.title;
+            elements.songArtist.textContent = state.currentSong.artist;
+        } else {
+            state.currentSong = null;
+            elements.startBtn.disabled = true;
+        }
+    }
+
+    async function startSession() {
+        if (!state.currentSong) return;
+
+        // Request microphone
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 2048;
+            microphone = audioContext.createMediaStreamSource(stream);
+            microphone.connect(analyser);
+        } catch (err) {
+            alert('Microphone access required for karaoke!');
+            return;
+        }
+
+        // Reset state
+        state.isRunning = true;
+        state.currentLineIndex = 0;
+        state.score = 0;
+        state.pitchAccuracy = 0;
+        state.timingAccuracy = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.totalNotes = 0;
+        state.hitNotes = 0;
+        pitchHistory = [];
+
+        // Update UI
+        elements.songSelector.classList.add('hidden');
+        elements.songInfo.classList.remove('hidden');
+        elements.startBtn.classList.add('hidden');
+        elements.stopBtn.classList.remove('hidden');
+        updateStatus('Singing', 'active');
+
+        // Start
+        processAudio();
+        playLyrics();
+    }
+
+    function stopSession() {
+        state.isRunning = false;
+
+        if (audioContext) {
+            audioContext.close();
+            audioContext = null;
+        }
+
+        showResults();
+    }
+
+    function processAudio() {
+        if (!state.isRunning || !analyser) return;
+
+        const buffer = new Float32Array(analyser.fftSize);
+        analyser.getFloatTimeDomainData(buffer);
+
+        const amplitude = Math.sqrt(buffer.reduce((sum, v) => sum + v * v, 0) / buffer.length);
+
+        if (amplitude > 0.01) {
+            const pitch = detectPitch(buffer, audioContext.sampleRate);
+
+            if (pitch > 80 && pitch < 1000) {
+                const currentLine = state.currentSong.lines[state.currentLineIndex];
+                const targetPitch = currentLine ? currentLine.pitch : 440;
+
+                const isOnPitch = Math.abs(1200 * Math.log2(pitch / targetPitch)) < 100;
+
+                pitchHistory.push({ pitch, isOnPitch, time: Date.now() });
+                if (pitchHistory.length > 100) pitchHistory.shift();
+
+                // Update UI
+                elements.detectedNote.textContent = freqToNote(pitch);
+                elements.targetNote.textContent = freqToNote(targetPitch);
+
+                // Update accuracy
+                state.totalNotes++;
+                if (isOnPitch) {
+                    state.hitNotes++;
+                    state.streak++;
+                    state.bestStreak = Math.max(state.bestStreak, state.streak);
+                } else {
+                    state.streak = 0;
+                }
+
+                state.pitchAccuracy = (state.hitNotes / state.totalNotes) * 100;
+                state.score = state.pitchAccuracy * 0.7 + state.timingAccuracy * 0.3;
+
+                updateScoreDisplay();
+                updateFeedback(isOnPitch);
+                renderPitchGraph(targetPitch);
+            }
+        }
+
+        requestAnimationFrame(processAudio);
+    }
+
+    function detectPitch(buffer, sampleRate) {
+        // Autocorrelation
+        const SIZE = buffer.length;
+        const MAX = Math.floor(SIZE / 2);
+        let bestOffset = -1;
+        let bestCorr = 0;
+
+        for (let offset = Math.floor(sampleRate / 1000); offset < Math.min(MAX, Math.floor(sampleRate / 60)); offset++) {
+            let corr = 0;
+            for (let i = 0; i < MAX; i++) {
+                corr += Math.abs(buffer[i] - buffer[i + offset]);
+            }
+            corr = 1 - corr / MAX;
+            if (corr > 0.9 && corr > bestCorr) {
+                bestCorr = corr;
+                bestOffset = offset;
+            }
+        }
+
+        return bestOffset > 0 ? sampleRate / bestOffset : 0;
+    }
+
+    function freqToNote(freq) {
+        if (freq <= 0) return '--';
+        const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+        return notes[midi % 12] + Math.floor(midi / 12 - 1);
+    }
+
+    async function playLyrics() {
+        const lines = state.currentSong.lines;
+
+        for (let i = 0; i < lines.length && state.isRunning; i++) {
+            state.currentLineIndex = i;
+            const line = lines[i];
+
+            // Update lyrics display
+            elements.lyricsPrev.textContent = i > 0 ? lines[i - 1].text : '';
+            elements.lyricsCurrent.textContent = line.text;
+            elements.lyricsNext.textContent = i < lines.length - 1 ? lines[i + 1].text : '';
+
+            // Update progress
+            elements.progressBar.style.width = ((i + 1) / lines.length * 100) + '%';
+
+            // Update target note
+            elements.targetNote.textContent = freqToNote(line.pitch);
+
+            // Wait for line duration
+            await sleep(line.duration * 1000);
+        }
+
+        if (state.isRunning) {
+            stopSession();
+        }
+    }
+
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function updateScoreDisplay() {
+        elements.scoreValue.textContent = Math.round(state.score);
+        elements.scoreProgress.style.strokeDashoffset = 283 - (state.score / 100 * 283);
+        elements.pitchBar.style.width = state.pitchAccuracy + '%';
+        elements.pitchAccuracy.textContent = Math.round(state.pitchAccuracy) + '%';
+        elements.timingBar.style.width = state.timingAccuracy + '%';
+        elements.timingAccuracy.textContent = Math.round(state.timingAccuracy) + '%';
+        elements.streakValue.textContent = state.streak;
+    }
+
+    function updateFeedback(isOnPitch) {
+        if (isOnPitch) {
+            if (state.streak >= 5) {
+                elements.feedback.textContent = 'Perfect!';
+                elements.feedback.className = 'feedback perfect';
+            } else {
+                elements.feedback.textContent = 'Good!';
+                elements.feedback.className = 'feedback good';
+            }
+        } else {
+            elements.feedback.textContent = 'Keep trying!';
+            elements.feedback.className = 'feedback';
+        }
+    }
+
+    function renderPitchGraph(targetPitch = null) {
+        const width = elements.pitchCanvas.width;
+        const height = elements.pitchCanvas.height;
+
+        ctx.fillStyle = '#16213e';
+        ctx.fillRect(0, 0, width, height);
+
+        // Grid
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        for (let i = 1; i < 5; i++) {
+            ctx.beginPath();
+            ctx.moveTo(0, height / 5 * i);
+            ctx.lineTo(width, height / 5 * i);
+            ctx.stroke();
+        }
+
+        // Target line
+        if (targetPitch) {
+            const targetY = pitchToY(targetPitch, height);
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(0, targetY);
+            ctx.lineTo(width, targetY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        if (pitchHistory.length < 2) return;
+
+        // Pitch line
+        ctx.beginPath();
+        ctx.strokeStyle = '#e94560';
+        ctx.lineWidth = 2;
+        pitchHistory.forEach((p, i) => {
+            const x = (i / pitchHistory.length) * width;
+            const y = pitchToY(p.pitch, height);
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Points
+        pitchHistory.forEach((p, i) => {
+            const x = (i / pitchHistory.length) * width;
+            const y = pitchToY(p.pitch, height);
+            ctx.beginPath();
+            ctx.fillStyle = p.isOnPitch ? '#00ff88' : '#ff4444';
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    function pitchToY(pitch, height) {
+        const logMin = Math.log2(80);
+        const logMax = Math.log2(800);
+        const logPitch = Math.log2(Math.max(80, Math.min(800, pitch)));
+        return height - ((logPitch - logMin) / (logMax - logMin)) * height;
+    }
+
+    function updateStatus(text, statusClass) {
+        elements.statusText.textContent = text;
+        elements.statusDot.className = 'status-dot ' + statusClass;
+    }
+
+    function showResults() {
+        const finalScore = Math.round(state.score);
+        elements.finalScore.textContent = finalScore;
+        elements.gradeBadge.textContent = getGrade(finalScore);
+        elements.resultsModal.classList.remove('hidden');
+    }
+
+    function getGrade(score) {
+        if (score >= 95) return 'S+';
+        if (score >= 90) return 'S';
+        if (score >= 85) return 'A+';
+        if (score >= 80) return 'A';
+        if (score >= 75) return 'B+';
+        if (score >= 70) return 'B';
+        if (score >= 60) return 'C';
+        if (score >= 50) return 'D';
+        return 'F';
+    }
+
+    function closeResults() {
+        elements.resultsModal.classList.add('hidden');
+        elements.songSelector.classList.remove('hidden');
+        elements.songInfo.classList.add('hidden');
+        elements.startBtn.classList.remove('hidden');
+        elements.stopBtn.classList.add('hidden');
+        elements.lyricsCurrent.textContent = 'Select a song and press Start';
+        elements.lyricsPrev.textContent = '';
+        elements.lyricsNext.textContent = '';
+        elements.progressBar.style.width = '0%';
+        elements.scoreValue.textContent = '0';
+        elements.scoreProgress.style.strokeDashoffset = 283;
+        elements.pitchBar.style.width = '0%';
+        elements.timingBar.style.width = '0%';
+        elements.pitchAccuracy.textContent = '0%';
+        elements.timingAccuracy.textContent = '0%';
+        elements.streakValue.textContent = '0';
+        elements.detectedNote.textContent = '--';
+        elements.targetNote.textContent = '--';
+        elements.feedback.textContent = 'Start singing!';
+        elements.feedback.className = 'feedback';
+        pitchHistory = [];
+        renderPitchGraph();
+        updateStatus('Ready', '');
+    }
+
+    init();
+    </script>
+</body>
+</html>
