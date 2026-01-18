@@ -433,11 +433,18 @@
                 <div class="song-selector" id="song-selector">
                     <select id="song-select">
                         <option value="">-- Select a Song --</option>
-                        <option value="bohemian_rhapsody">Bohemian Rhapsody - Queen</option>
-                        <option value="hotel_california">Hotel California - Eagles</option>
-                        <option value="dont_stop_believin">Don't Stop Believin' - Journey</option>
-                        <option value="sweet_child">Sweet Child O' Mine - Guns N' Roses</option>
-                        <option value="wonderwall">Wonderwall - Oasis</option>
+                        <optgroup label="Alex Warren">
+                            <option value="carry_you_home">Carry You Home - Alex Warren</option>
+                            <option value="save_you_a_seat">Save You a Seat - Alex Warren</option>
+                            <option value="headlights">Headlights - Alex Warren</option>
+                        </optgroup>
+                        <optgroup label="Imagine Dragons">
+                            <option value="believer">Believer - Imagine Dragons</option>
+                            <option value="demons">Demons - Imagine Dragons</option>
+                            <option value="radioactive">Radioactive - Imagine Dragons</option>
+                            <option value="thunder">Thunder - Imagine Dragons</option>
+                            <option value="enemy">Enemy - Imagine Dragons</option>
+                        </optgroup>
                     </select>
                 </div>
                 <div class="song-info hidden" id="song-info">
@@ -530,86 +537,146 @@
     <script>
     // Song Database
     const SONGS = {
-        bohemian_rhapsody: {
-            title: 'Bohemian Rhapsody',
-            artist: 'Queen',
+        // Alex Warren Songs
+        carry_you_home: {
+            title: 'Carry You Home',
+            artist: 'Alex Warren',
             lines: [
-                { text: 'Is this the real life?', duration: 2.5, pitch: 233 },
-                { text: 'Is this just fantasy?', duration: 2.5, pitch: 262 },
-                { text: 'Caught in a landslide', duration: 2.0, pitch: 294 },
-                { text: 'No escape from reality', duration: 3.0, pitch: 311 },
-                { text: 'Open your eyes', duration: 2.5, pitch: 349 },
-                { text: 'Look up to the skies and see', duration: 3.5, pitch: 392 },
-                { text: "I'm just a poor boy", duration: 2.5, pitch: 415 },
-                { text: 'I need no sympathy', duration: 3.0, pitch: 466 },
-                { text: "Because I'm easy come, easy go", duration: 3.5, pitch: 523 },
-                { text: 'Little high, little low', duration: 3.0, pitch: 587 },
-                { text: 'Any way the wind blows', duration: 4.0, pitch: 622 },
-                { text: "Doesn't really matter to me", duration: 4.0, pitch: 698 },
-                { text: 'To me...', duration: 5.0, pitch: 784 }
+                { text: 'I know you feel like giving up', duration: 3.0, pitch: 220 },
+                { text: 'Like nothing ever goes your way', duration: 3.5, pitch: 247 },
+                { text: 'But I promise you right now', duration: 3.0, pitch: 262 },
+                { text: "That it's gonna be okay", duration: 3.5, pitch: 294 },
+                { text: "When the world is on your shoulders", duration: 3.5, pitch: 311 },
+                { text: "And you don't know what to do", duration: 3.0, pitch: 330 },
+                { text: "I'll carry you home", duration: 4.0, pitch: 349 },
+                { text: "I'll carry you home", duration: 4.0, pitch: 370 },
+                { text: "When you're lost and alone", duration: 3.5, pitch: 392 },
+                { text: "I'll carry you home", duration: 4.5, pitch: 349 }
             ]
         },
-        hotel_california: {
-            title: 'Hotel California',
-            artist: 'Eagles',
+        save_you_a_seat: {
+            title: 'Save You a Seat',
+            artist: 'Alex Warren',
             lines: [
-                { text: 'On a dark desert highway', duration: 3.5, pitch: 247 },
-                { text: 'Cool wind in my hair', duration: 3.0, pitch: 277 },
-                { text: 'Warm smell of colitas', duration: 3.0, pitch: 294 },
-                { text: 'Rising up through the air', duration: 3.5, pitch: 330 },
-                { text: 'Up ahead in the distance', duration: 3.0, pitch: 370 },
-                { text: 'I saw a shimmering light', duration: 3.5, pitch: 415 },
-                { text: 'My head grew heavy', duration: 2.5, pitch: 440 },
-                { text: 'And my sight grew dim', duration: 3.0, pitch: 494 },
-                { text: 'I had to stop for the night', duration: 4.0, pitch: 554 }
+                { text: "I'll save you a seat", duration: 3.0, pitch: 262 },
+                { text: 'Right next to me', duration: 2.5, pitch: 294 },
+                { text: "When you're ready to talk", duration: 3.0, pitch: 311 },
+                { text: "I'll be here waiting", duration: 3.5, pitch: 330 },
+                { text: "Through all of the noise", duration: 3.0, pitch: 349 },
+                { text: "And all of the chaos", duration: 3.0, pitch: 370 },
+                { text: "I'll save you a seat", duration: 3.5, pitch: 392 },
+                { text: 'Right next to me', duration: 4.0, pitch: 349 },
+                { text: "No matter how far", duration: 3.0, pitch: 311 },
+                { text: "You'll always have a place", duration: 4.0, pitch: 330 }
             ]
         },
-        dont_stop_believin: {
-            title: "Don't Stop Believin'",
-            artist: 'Journey',
+        headlights: {
+            title: 'Headlights',
+            artist: 'Alex Warren',
             lines: [
-                { text: 'Just a small town girl', duration: 3.0, pitch: 330 },
-                { text: "Livin' in a lonely world", duration: 3.5, pitch: 370 },
-                { text: 'She took the midnight train', duration: 3.0, pitch: 415 },
-                { text: "Goin' anywhere", duration: 3.5, pitch: 440 },
-                { text: 'Just a city boy', duration: 3.0, pitch: 494 },
-                { text: 'Born and raised in South Detroit', duration: 4.0, pitch: 554 },
-                { text: 'He took the midnight train', duration: 3.0, pitch: 587 },
-                { text: "Goin' anywhere", duration: 4.0, pitch: 659 },
-                { text: "Don't stop believin'", duration: 3.5, pitch: 370 },
-                { text: "Hold on to that feelin'", duration: 4.0, pitch: 415 }
+                { text: 'Driving with the headlights on', duration: 3.5, pitch: 247 },
+                { text: 'Middle of the night', duration: 2.5, pitch: 262 },
+                { text: "When everything feels wrong", duration: 3.0, pitch: 294 },
+                { text: "You're my guiding light", duration: 3.5, pitch: 311 },
+                { text: 'Like headlights in the dark', duration: 3.5, pitch: 330 },
+                { text: 'You show me where to go', duration: 3.0, pitch: 349 },
+                { text: 'No matter where we are', duration: 3.0, pitch: 370 },
+                { text: "You're leading me home", duration: 4.0, pitch: 392 },
+                { text: 'Headlights on', duration: 3.0, pitch: 349 },
+                { text: 'Headlights on', duration: 4.0, pitch: 311 }
             ]
         },
-        sweet_child: {
-            title: "Sweet Child O' Mine",
-            artist: "Guns N' Roses",
+        // Imagine Dragons Songs
+        believer: {
+            title: 'Believer',
+            artist: 'Imagine Dragons',
             lines: [
-                { text: "She's got a smile", duration: 2.5, pitch: 294 },
-                { text: 'That it seems to me', duration: 2.5, pitch: 330 },
-                { text: 'Reminds me of childhood memories', duration: 4.0, pitch: 370 },
-                { text: 'Where everything', duration: 2.0, pitch: 392 },
-                { text: "Was as fresh as the bright blue sky", duration: 4.0, pitch: 440 },
-                { text: "Now and then when I see her face", duration: 4.0, pitch: 494 },
-                { text: 'She takes me away', duration: 3.0, pitch: 523 },
-                { text: 'To that special place', duration: 3.0, pitch: 587 },
-                { text: "Sweet child o' mine", duration: 4.0, pitch: 659 }
+                { text: 'First things first', duration: 2.0, pitch: 165 },
+                { text: "I'ma say all the words inside my head", duration: 3.5, pitch: 185 },
+                { text: "I'm fired up and tired of", duration: 2.5, pitch: 196 },
+                { text: 'The way that things have been', duration: 3.0, pitch: 220 },
+                { text: 'Oh-oh-oh', duration: 2.0, pitch: 247 },
+                { text: 'The way that things have been', duration: 3.0, pitch: 220 },
+                { text: 'Oh-oh-oh', duration: 2.0, pitch: 247 },
+                { text: 'Pain! You made me a believer', duration: 4.0, pitch: 294 },
+                { text: 'Believer', duration: 2.5, pitch: 262 },
+                { text: 'Pain! You break me down and build me up', duration: 4.0, pitch: 294 },
+                { text: 'Believer', duration: 2.5, pitch: 262 },
+                { text: 'Believer', duration: 3.5, pitch: 220 }
             ]
         },
-        wonderwall: {
-            title: 'Wonderwall',
-            artist: 'Oasis',
+        demons: {
+            title: 'Demons',
+            artist: 'Imagine Dragons',
             lines: [
-                { text: 'Today is gonna be the day', duration: 3.0, pitch: 277 },
-                { text: "That they're gonna throw it back to you", duration: 3.5, pitch: 311 },
-                { text: 'By now you should have somehow', duration: 3.0, pitch: 330 },
-                { text: "Realized what you gotta do", duration: 3.5, pitch: 370 },
-                { text: "I don't believe that anybody", duration: 3.0, pitch: 392 },
-                { text: 'Feels the way I do', duration: 3.0, pitch: 440 },
-                { text: 'About you now', duration: 3.0, pitch: 494 },
-                { text: "And all the roads we have to walk are winding", duration: 5.0, pitch: 370 },
-                { text: "And all the lights that lead us there are blinding", duration: 5.0, pitch: 392 },
-                { text: "Because maybe, you're gonna be the one that saves me", duration: 5.0, pitch: 440 },
-                { text: "And after all, you're my wonderwall", duration: 4.0, pitch: 494 }
+                { text: 'When the days are cold', duration: 3.0, pitch: 196 },
+                { text: 'And the cards all fold', duration: 3.0, pitch: 220 },
+                { text: 'And the saints we see', duration: 3.0, pitch: 247 },
+                { text: 'Are all made of gold', duration: 3.5, pitch: 262 },
+                { text: 'When your dreams all fail', duration: 3.0, pitch: 196 },
+                { text: 'And the ones we hail', duration: 3.0, pitch: 220 },
+                { text: 'Are the worst of all', duration: 3.0, pitch: 247 },
+                { text: 'And the blood runs stale', duration: 3.5, pitch: 262 },
+                { text: "I wanna hide the truth", duration: 3.5, pitch: 294 },
+                { text: 'I wanna shelter you', duration: 3.5, pitch: 311 },
+                { text: "But with the beast inside", duration: 3.5, pitch: 330 },
+                { text: "There's nowhere we can hide", duration: 4.0, pitch: 349 },
+                { text: "Don't wanna let you down", duration: 3.5, pitch: 294 },
+                { text: "But I am hell bound", duration: 3.5, pitch: 311 },
+                { text: 'This is my kingdom come', duration: 4.5, pitch: 330 }
+            ]
+        },
+        radioactive: {
+            title: 'Radioactive',
+            artist: 'Imagine Dragons',
+            lines: [
+                { text: "I'm waking up to ash and dust", duration: 3.5, pitch: 165 },
+                { text: 'I wipe my brow and I sweat my rust', duration: 4.0, pitch: 185 },
+                { text: "I'm breathing in the chemicals", duration: 3.5, pitch: 196 },
+                { text: 'Ah-ah-ah-ah', duration: 3.0, pitch: 220 },
+                { text: "I'm breaking in, shaping up", duration: 3.0, pitch: 165 },
+                { text: 'Then checking out on the prison bus', duration: 4.0, pitch: 185 },
+                { text: 'This is it, the apocalypse', duration: 3.5, pitch: 196 },
+                { text: 'Whoa-oh', duration: 2.5, pitch: 220 },
+                { text: "I'm radioactive, radioactive", duration: 4.0, pitch: 262 },
+                { text: "I'm radioactive, radioactive", duration: 4.0, pitch: 262 },
+                { text: 'Whoa-oh-oh-oh', duration: 3.0, pitch: 294 },
+                { text: 'Radioactive', duration: 3.5, pitch: 262 }
+            ]
+        },
+        thunder: {
+            title: 'Thunder',
+            artist: 'Imagine Dragons',
+            lines: [
+                { text: 'Just a young gun with a quick fuse', duration: 3.5, pitch: 196 },
+                { text: 'I was uptight, wanna let loose', duration: 3.5, pitch: 220 },
+                { text: 'I was dreaming of bigger things', duration: 3.5, pitch: 247 },
+                { text: 'And wanna leave my own life behind', duration: 4.0, pitch: 262 },
+                { text: 'Not a yes sir, not a follower', duration: 3.5, pitch: 196 },
+                { text: "Fit the box, fit the mold", duration: 3.0, pitch: 220 },
+                { text: 'Have a seat in the foyer', duration: 3.0, pitch: 247 },
+                { text: "Take a number, I was lightning", duration: 3.5, pitch: 262 },
+                { text: 'Before the thunder', duration: 3.0, pitch: 294 },
+                { text: 'Thunder, thunder, thun-thunder', duration: 3.5, pitch: 330 },
+                { text: 'Thun-thun-thunder', duration: 2.5, pitch: 349 },
+                { text: 'Thunder', duration: 3.0, pitch: 330 }
+            ]
+        },
+        enemy: {
+            title: 'Enemy',
+            artist: 'Imagine Dragons',
+            lines: [
+                { text: 'Look out for yourself', duration: 2.5, pitch: 220 },
+                { text: "Everybody's waiting for you to break", duration: 4.0, pitch: 247 },
+                { text: 'Somebody let you down', duration: 3.0, pitch: 262 },
+                { text: 'And you stood up again', duration: 3.0, pitch: 294 },
+                { text: "You're the enemy", duration: 3.0, pitch: 330 },
+                { text: 'Oh, the enemy', duration: 2.5, pitch: 349 },
+                { text: "Oh, you're the enemy", duration: 3.0, pitch: 370 },
+                { text: 'Oh, the enemy', duration: 3.0, pitch: 349 },
+                { text: 'Save yourself', duration: 2.5, pitch: 294 },
+                { text: "And everybody's watching", duration: 3.0, pitch: 262 },
+                { text: "You're the enemy", duration: 4.0, pitch: 330 }
             ]
         }
     };
@@ -871,16 +938,27 @@
     }
 
     function updateFeedback(isOnPitch) {
+        const perfectPhrases = ['PERFECT!', 'INCREDIBLE!', 'ON FIRE!', 'AMAZING!', 'FLAWLESS!'];
+        const goodPhrases = ['Nice!', 'Good!', 'Great!', 'Solid!', 'Yes!'];
+        const okayPhrases = ['Almost!', 'Close!', 'Getting there!', 'Keep going!'];
+        const tryPhrases = ['Try again!', 'You got this!', 'Keep singing!', 'Focus!'];
+
         if (isOnPitch) {
-            if (state.streak >= 5) {
-                elements.feedback.textContent = 'Perfect!';
+            if (state.streak >= 10) {
+                elements.feedback.textContent = perfectPhrases[Math.floor(Math.random() * perfectPhrases.length)] + ' x' + state.streak;
                 elements.feedback.className = 'feedback perfect';
-            } else {
-                elements.feedback.textContent = 'Good!';
+            } else if (state.streak >= 5) {
+                elements.feedback.textContent = perfectPhrases[Math.floor(Math.random() * perfectPhrases.length)];
+                elements.feedback.className = 'feedback perfect';
+            } else if (state.streak >= 2) {
+                elements.feedback.textContent = goodPhrases[Math.floor(Math.random() * goodPhrases.length)];
                 elements.feedback.className = 'feedback good';
+            } else {
+                elements.feedback.textContent = okayPhrases[Math.floor(Math.random() * okayPhrases.length)];
+                elements.feedback.className = 'feedback okay';
             }
         } else {
-            elements.feedback.textContent = 'Keep trying!';
+            elements.feedback.textContent = tryPhrases[Math.floor(Math.random() * tryPhrases.length)];
             elements.feedback.className = 'feedback';
         }
     }
@@ -952,21 +1030,38 @@
 
     function showResults() {
         const finalScore = Math.round(state.score);
+        const gradeInfo = getGrade(finalScore);
+
         elements.finalScore.textContent = finalScore;
-        elements.gradeBadge.textContent = getGrade(finalScore);
+        elements.gradeBadge.textContent = gradeInfo.grade;
+        elements.gradeBadge.style.background = gradeInfo.color;
+        elements.gradeBadge.title = gradeInfo.title;
+
+        // Add title below grade
+        const titleEl = document.createElement('div');
+        titleEl.className = 'grade-title';
+        titleEl.textContent = gradeInfo.title;
+        titleEl.style.cssText = 'font-size: 1.5rem; margin-top: 1rem; color: ' + gradeInfo.color;
+
+        // Remove old title if exists
+        const oldTitle = document.querySelector('.grade-title');
+        if (oldTitle) oldTitle.remove();
+
+        elements.gradeBadge.parentNode.insertBefore(titleEl, elements.gradeBadge.nextSibling);
         elements.resultsModal.classList.remove('hidden');
     }
 
     function getGrade(score) {
-        if (score >= 95) return 'S+';
-        if (score >= 90) return 'S';
-        if (score >= 85) return 'A+';
-        if (score >= 80) return 'A';
-        if (score >= 75) return 'B+';
-        if (score >= 70) return 'B';
-        if (score >= 60) return 'C';
-        if (score >= 50) return 'D';
-        return 'F';
+        if (score >= 98) return { grade: 'SSS', title: 'LEGENDARY!', color: '#ff00ff' };
+        if (score >= 95) return { grade: 'SS', title: 'Superstar!', color: '#00ffff' };
+        if (score >= 90) return { grade: 'S', title: 'Amazing!', color: '#ffd700' };
+        if (score >= 85) return { grade: 'A+', title: 'Excellent!', color: '#00ff88' };
+        if (score >= 80) return { grade: 'A', title: 'Great Job!', color: '#00cc66' };
+        if (score >= 75) return { grade: 'B+', title: 'Nice!', color: '#88cc00' };
+        if (score >= 70) return { grade: 'B', title: 'Good!', color: '#aacc00' };
+        if (score >= 60) return { grade: 'C', title: 'Not Bad', color: '#ffcc00' };
+        if (score >= 50) return { grade: 'D', title: 'Keep Practicing', color: '#ff8800' };
+        return { grade: 'F', title: 'Try Again!', color: '#ff4444' };
     }
 
     function closeResults() {
