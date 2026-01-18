@@ -1055,13 +1055,12 @@
         if (score >= 98) return { grade: 'SSS', title: 'LEGENDARY!', color: '#ff00ff' };
         if (score >= 95) return { grade: 'SS', title: 'Superstar!', color: '#00ffff' };
         if (score >= 90) return { grade: 'S', title: 'Amazing!', color: '#ffd700' };
-        if (score >= 85) return { grade: 'A+', title: 'Excellent!', color: '#00ff88' };
-        if (score >= 80) return { grade: 'A', title: 'Great Job!', color: '#00cc66' };
-        if (score >= 75) return { grade: 'B+', title: 'Nice!', color: '#88cc00' };
-        if (score >= 70) return { grade: 'B', title: 'Good!', color: '#aacc00' };
-        if (score >= 60) return { grade: 'C', title: 'Not Bad', color: '#ffcc00' };
-        if (score >= 50) return { grade: 'D', title: 'Keep Practicing', color: '#ff8800' };
-        return { grade: 'F', title: 'Try Again!', color: '#ff4444' };
+        if (score >= 80) return { grade: 'S-', title: 'Awesome!', color: '#ffcc00' };
+        if (score >= 70) return { grade: 'A++', title: 'Fantastic!', color: '#00ff88' };
+        if (score >= 60) return { grade: 'A+', title: 'Great Job!', color: '#00cc66' };
+        if (score >= 50) return { grade: 'A+', title: 'Nice Work!', color: '#88cc00' };
+        if (score >= 30) return { grade: 'A+', title: 'Good Effort!', color: '#aacc00' };
+        return { grade: 'A+', title: 'You Rock!', color: '#00ff88' };
     }
 
     function closeResults() {
